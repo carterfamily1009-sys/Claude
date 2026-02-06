@@ -45,7 +45,7 @@ actions:
         from: playing
         to:
     timeout:
-      seconds: 10
+      seconds: 5
     continue_on_timeout: true
   - delay:
       seconds: 1
