@@ -1,0 +1,60 @@
+alias: Front Door Opening Sound Automation
+description: ""
+triggers:
+  - trigger: state
+    entity_id:
+      - binary_sensor.lumi_lumi_sensor_magnet_aq2_opening
+    to:
+      - "on"
+    for:
+      hours: 0
+      minutes: 0
+      seconds: 1
+conditions: []
+actions:
+  - action: sonos.snapshot
+    target:
+      entity_id:
+        - media_player.unnamed_room_2
+        - media_player.living_room
+        - media_player.hallway_sonos
+    data:
+      with_group: true
+  - action: media_player.volume_set
+    target:
+      entity_id:
+        - media_player.unnamed_room_2
+        - media_player.living_room
+        - media_player.hallway_sonos
+    data:
+      volume_level: 0.34
+  - action: media_player.play_media
+    target:
+      entity_id:
+        - media_player.unnamed_room_2
+        - media_player.living_room
+        - media_player.hallway_sonos
+    data:
+      media_content_id: media-source://media_source/local/chime-alert-demo-309545.mp3
+      media_content_type: audio/mpeg
+      metadata: {}
+  - wait_for_trigger:
+      - trigger: state
+        entity_id:
+          - media_player.living_room
+        from: playing
+        to:
+    timeout:
+      seconds: 10
+    continue_on_timeout: true
+  - delay:
+      seconds: 1
+  - action: sonos.restore
+    target:
+      entity_id:
+        - media_player.unnamed_room_2
+        - media_player.living_room
+        - media_player.hallway_sonos
+    data:
+      with_group: true
+mode: single
