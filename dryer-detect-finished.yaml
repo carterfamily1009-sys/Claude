@@ -1,0 +1,73 @@
+alias: Dryer - Detect Finished
+description: Alerts when dryer stops vibrating for 2 minutes
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.dryer_vibration_sensor
+    to: "off"
+conditions:
+  - condition: state
+    entity_id: input_select.dryer_status
+    state: Running
+actions:
+  - delay:
+      minutes: 2
+  - if:
+      - condition: state
+        entity_id: binary_sensor.dryer_vibration_sensor
+        state: "off"
+    then:
+      - action: notify.mobile_app_peters_iphone
+        data:
+          title: "Dryer Alert"
+          message: "The dryer has finished!"
+      - action: notify.mobile_app_danielle_s_phone
+        data:
+          title: "Dryer Alert"
+          message: "The dryer has finished!"
+      - action: notify.mobile_app_peter_s_ipad_pro
+        data:
+          title: "Dryer Alert"
+          message: "The dryer has finished!"
+      - action: sonos.snapshot
+        target:
+          entity_id:
+            - media_player.living_room
+            - media_player.hallway_sonos
+        data:
+          with_group: true
+      - action: media_player.media_pause
+        target:
+          entity_id:
+            - media_player.living_room
+            - media_player.hallway_sonos
+      - action: media_player.volume_set
+        target:
+          entity_id:
+            - media_player.living_room
+            - media_player.hallway_sonos
+        data:
+          volume_level: 0.4
+      - action: tts.cloud_say
+        data:
+          entity_id: media_player.living_room
+          message: "The dryer has finished!"
+      - delay:
+          seconds: 3
+      - action: tts.cloud_say
+        data:
+          entity_id: media_player.hallway_sonos
+          message: "The dryer has finished!"
+      - delay:
+          seconds: 4
+      - action: sonos.restore
+        target:
+          entity_id:
+            - media_player.living_room
+            - media_player.hallway_sonos
+        data:
+          with_group: true
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.dryer_status
+        data:
+          option: idle
